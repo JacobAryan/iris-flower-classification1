@@ -1,0 +1,43 @@
+import pandas as pd
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+movies = pd.DataFrame({
+    "title":[
+        "Avatar",
+        "Titanic",
+        "Avengers",
+        "Iron Man",
+        "Thor",
+        "Captain America"
+    ],
+
+    "genre":[
+        "Action Adventure Sci-Fi",
+        "Romance Drama",
+        "Action Superhero",
+        "Action Superhero",
+        "Action Fantasy",
+        "Action Superhero"
+    ]
+})
+
+tfidf = TfidfVectorizer()
+
+matrix = tfidf.fit_transform(movies["genre"])
+
+similarity = cosine_similarity(matrix)
+
+movie = "Avengers"
+
+idx = movies[movies.title == movie].index[0]
+
+scores = list(enumerate(similarity[idx]))
+
+scores = sorted(scores,key=lambda x:x[1],reverse=True)
+
+print("Recommendations for",movie)
+
+for i in scores[1:4]:
+    print(movies.iloc[i[0]].title)
